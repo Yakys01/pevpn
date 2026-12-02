@@ -9,7 +9,7 @@ const jwt = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsInppcCI6IkRFRiJ9." +
 func TestParse(t *testing.T) {
 	blob := []byte(`securityToken` + `{"expiresAt":1,"value":{"clientApp":{"name":"FREE_VPN_BROWSER_EXTENSION"},"value":"` + jwt + `"}}` +
 		`registrationToken` + `{"value":{"creationTime":1,"expired":false,"owner":{"id":"x","type":"ANONYMOUS"},"type":"anonm","value":"reg12345678"}}` +
-		`countriesCache` + `{"expiresAt":1,"value":{"countries":{"elements":[{"accessType":"ACCESSIBLE","code":{"iso2":"PE","iso3":"PER"},"servers":{"count":1,"elements":[{"accessType":"ACCESSIBLE","address":{"primary":{"host":"1.2.3.4","ip":"1.2.3.4","port":80}},"group":"South America","name":"p-pe2","pool":"weak","signature":"SIGABC","signatureExpirationTime":1,"type":"PROXY","weight":14}]},"subRegion":"x","title":"Peru"}]}}}` +
+		`countriesCache` + `{"expiresAt":1,"value":{"countries":{"elements":[{"accessType":"ACCESSIBLE","code":{"iso2":"PE","iso3":"PER"},"servers":{"count":1,"elements":[{"accessType":"ACCESSIBLE","address":{"primary":{"host":"1.2.3.4","ip":"1.2.3.4","port":80},"ssl":{"host":"1.2.3.4","ip":"1.2.3.4","port":443}},"group":"South America","name":"p-pe2","pool":"weak","signature":"SIGABC","signatureExpirationTime":1,"type":"PROXY","weight":14}]},"subRegion":"x","title":"Peru"}]}}}` +
 		`connectionState` + `{"value":{"connectedAt":1.789410656589e+12,"connection":"CONNECTED","countryCode":"PE","ip":"1.2.3.4"}}`)
 
 	d := parseData(blob)

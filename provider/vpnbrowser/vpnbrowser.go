@@ -41,7 +41,7 @@ const (
 var (
 	secTokenRe = regexp.MustCompile(`"value":"(eyJ[A-Za-z0-9_.+/=-]{100,})"`)
 	stateRe    = regexp.MustCompile(`\{"(?:connectedAt":[\d.eE+]+,)?"connection":"(CONNECTED|DISCONNECTED)"(?:,"countryCode":"([A-Z]{2})")?(?:,"ip":"([\d.]+)")?\}`)
-	serverRe   = regexp.MustCompile(`"address":\{"primary":\{"host":"([^"]+)","ip":"[^"]*","port":(\d+)\}\}.{0,300}?"signature":"([^"]+)"`)
+	serverRe   = regexp.MustCompile(`"address":\{"primary":\{"host":"([^"]+)","ip":"[^"]*","port":(\d+)\}.{0,300}?"signature":"([^"]+)"`)
 	regTokenRe = regexp.MustCompile(`"value":"([A-Za-z0-9_-]{8,64})"`)
 )
 

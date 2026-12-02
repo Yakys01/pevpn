@@ -14,7 +14,7 @@ it finds in storage.
 ## Build
 
 ```sh
-go build -o ~/.local/bin/upvpn .
+go build -o ~/.local/bin/upvpn ./cmd/upvpn
 ```
 
 ## Usage
