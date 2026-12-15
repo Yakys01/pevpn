@@ -1,57 +1,59 @@
 # 🇵🇪 upvpn
 
-Local HTTP proxy that borrows the VPN tunnel of a Brave extension (Urban VPN,
-TunnelBear, VPN Browser), so any process can use it with `http_proxy` —
-browsers ignore the extension's proxy outside the browser.
+[🇬🇧 English](README.en.md) | **🇵🇪 Español**
 
-## ⚙️ How it works
+Proxy HTTP local que aprovecha el túnel VPN de una extensión de Brave (Urban VPN,
+TunnelBear, VPN Browser) para que cualquier proceso pueda usarlo con `http_proxy`
+— los navegadores ignoran el proxy de la extensión fuera del navegador.
 
-upvpn reads the extension's per-session credentials from Brave's storage
-(`Local Extension Settings/<extension-id>`), injects them into the upstream
-proxy, and refreshes them on a `407`. VPN Browser is the exception: its token
-lives only in the service worker's memory, so upvpn mints a fresh one through
-the extension's own API using the `securityToken` and the server `signature`
-it finds in storage.
+## ⚙️ Cómo funciona
 
-## 📋 Requirements
+upvpn lee las credenciales de sesión de la extensión desde el almacenamiento de
+Brave (`Local Extension Settings/<extension-id>`), las inyecta en el proxy
+upstream y las renueva cuando recibe un `407`. VPN Browser es la excepción: su
+token solo vive en la memoria del service worker, así que upvpn genera uno nuevo
+a través de la API de la propia extensión usando el `securityToken` y la firma
+`signature` del servidor que encuentra en el almacenamiento.
 
-- 🦁 Brave with a supported extension installed and connected.
-- 🐹 Go 1.26 to build from source.
+## 📋 Requisitos
 
-## 🔨 Build
+- 🦁 Brave con una extensión soportada instalada y conectada.
+- 🐹 Go 1.26 para compilar desde el código fuente.
+
+## 🔨 Compilación
 
 ```sh
 go build -o ~/.local/bin/upvpn ./cmd/upvpn
 ```
 
-Or install directly:
+O instalar directamente:
 
 ```sh
 go install github.com/xeri/upvpn/cmd/upvpn@latest
 ```
 
-## 🚀 Usage
+## 🚀 Uso
 
 ```sh
-upvpn serve --port 8888        # local proxy (default 127.0.0.1:8888)
-upvpn curl -s https://api.ipify.org   # one-shot: runs a command with the proxy
-upvpn --show                   # providers, endpoints, state
-upvpn --json                   # same, machine readable
-upvpn --check                  # per-provider HTTPS probe, PASS if the exit IP is that provider's proxy
-upvpn --self-test              # same, plus a plain HTTP probe
-upvpn --print-config           # effective config (defaults + file + flags)
+upvpn serve --port 8888        # proxy local (por defecto 127.0.0.1:8888)
+upvpn curl -s https://api.ipify.org   # one-shot: ejecuta un comando con el proxy
+upvpn --show                   # proveedores, endpoints, estado
+upvpn --json                   # igual que --show, en JSON
+upvpn --check                  # prueba HTTPS por proveedor, PASS si la IP de salida es su proxy
+upvpn --self-test              # igual que --check, más una prueba HTTP plana
+upvpn --print-config           # configuración efectiva (defaults + archivo + flags)
 ```
 
-Then point any tool at it:
+Luego apunta cualquier herramienta al proxy:
 
 ```sh
 export http_proxy=http://127.0.0.1:8888 https_proxy=$http_proxy
 curl https://api.ipify.org
 ```
 
-## 🛠️ Configuration
+## 🛠️ Configuración
 
-`~/.config/upvpn/config.json` (optional; defaults are used when absent):
+`~/.config/upvpn/config.json` (opcional; se usan los valores por defecto si no existe):
 
 ```json
 {
@@ -62,43 +64,44 @@ curl https://api.ipify.org
 }
 ```
 
-Precedence: flags > env > file > defaults. Env: `UPVPN_PROVIDER`, `UPVPN_BIND`,
-`UPVPN_PORT`, `UPVPN_PROFILE_DIR`, `UPVPN_EXTENSION_ID`, `UPVPN_CONFIG`,
-`UPVPN_BRAVE_ROOT`.
+Precedencia: flags > env > archivo > defaults. Variables de entorno:
+`UPVPN_PROVIDER`, `UPVPN_BIND`, `UPVPN_PORT`, `UPVPN_PROFILE_DIR`,
+`UPVPN_EXTENSION_ID`, `UPVPN_CONFIG`, `UPVPN_BRAVE_ROOT`.
 
-`strategy` is `round-robin` (default) or `random`. A target that fails
-`maxFails` times is skipped for `failTimeoutSeconds`; a successful request
-resets it.
+`strategy` puede ser `round-robin` (por defecto) o `random`. Un objetivo que falla
+`maxFails` veces se omite durante `failTimeoutSeconds`; una petición exitosa lo
+reactiva.
 
-## 🌐 Providers
+## 🌐 Proveedores
 
-| name | extension | link | proxy | auth |
+| nombre | extensión | enlace | proxy | auth |
 |---|---|---|---|---|
-| `urbanvpn` | Urban VPN Proxy | [urban-vpn.com](https://www.urban-vpn.com/) | `http` on the chosen server | Basic, token as username, `1` as password |
-| `tunnelbearvpn` | TunnelBear VPN | [tunnelbear.com](https://www.tunnelbear.com/) | `https` (TLS) on port 8080 | Basic, `vpn_token` as both fields |
-| `vpnbrowser` | VPN Browser | [vpn-browser.com](https://vpn-browser.com/) | `http` on the current server (port 80) | Basic, API-minted token as username, `1` as password |
+| `urbanvpn` | Urban VPN Proxy | [urban-vpn.com](https://www.urban-vpn.com/) | `http` en el servidor elegido | Basic, token como usuario, `1` como contraseña |
+| `tunnelbearvpn` | TunnelBear VPN | [tunnelbear.com](https://www.tunnelbear.com/) | `https` (TLS) en el puerto 8080 | Basic, `vpn_token` en ambos campos |
+| `vpnbrowser` | VPN Browser | [vpn-browser.com](https://vpn-browser.com/) | `http` en el servidor actual (puerto 80) | Basic, token generado por API como usuario, `1` como contraseña |
 
-Extensions are autodetected: upvpn scans every Brave profile for the extension
-id, so no config is needed. The browser extension must be running and connected;
-upvpn only reads its storage, it does not start or configure it.
+Las extensiones se detectan automáticamente: upvpn escanea todos los perfiles de
+Brave buscando el id de la extensión, así que no hace falta configurar nada. La
+extensión del navegador debe estar en ejecución y conectada; upvpn solo lee su
+almacenamiento, no la inicia ni la configura.
 
-When an extension is not detected (or installed but not connected), upvpn logs
-an error naming it and pointing at the link above, e.g.:
+Cuando una extensión no se detecta (o está instalada pero no conectada), upvpn
+registra un error nombrándola y enlazando la dirección de arriba, por ejemplo:
 
 ```
 level=ERROR msg="upvpn: provider unavailable" err="tunnelbearvpn: extension not detected; install and connect it in Brave (https://www.tunnelbear.com/)"
 ```
 
-## ⚠️ Limits
+## ⚠️ Límites
 
-- Binds to `127.0.0.1` only. Any local process can use it without auth.
-- Using the tunnel outside the app may violate the provider's ToS.
-- One request per client connection; no SOCKS/HTTPS client-facing support.
+- Escucha solo en `127.0.0.1`. Cualquier proceso local puede usarlo sin auth.
+- Usar el túnel fuera de la app puede violar los ToS del proveedor.
+- Una petición por conexión de cliente; sin soporte SOCKS/HTTPS entrante.
 
-## 🤝 Contributing
+## 🤝 Contribuir
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Ver [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 📄 License
+## 📄 Licencia
 
 [MIT](LICENSE) © 2026 xeri
