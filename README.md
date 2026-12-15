@@ -1,20 +1,33 @@
 # upvpn
 
 Local HTTP proxy that borrows the VPN tunnel of a Brave extension (Urban VPN,
-TunnelBear), so any process can use it with `http_proxy` — browsers ignore the
-extension's proxy outside the browser.
+TunnelBear, VPN Browser), so any process can use it with `http_proxy` —
+browsers ignore the extension's proxy outside the browser.
 
-Reads the extension's per-session credentials from Brave's storage
+## How it works
+
+upvpn reads the extension's per-session credentials from Brave's storage
 (`Local Extension Settings/<extension-id>`), injects them into the upstream
 proxy, and refreshes them on a `407`. VPN Browser is the exception: its token
 lives only in the service worker's memory, so upvpn mints a fresh one through
 the extension's own API using the `securityToken` and the server `signature`
 it finds in storage.
 
+## Requirements
+
+- Brave with a supported extension installed and connected.
+- Go 1.26 to build from source.
+
 ## Build
 
 ```sh
 go build -o ~/.local/bin/upvpn ./cmd/upvpn
+```
+
+Or install directly:
+
+```sh
+go install github.com/xeri/upvpn/cmd/upvpn@latest
 ```
 
 ## Usage
@@ -36,7 +49,7 @@ export http_proxy=http://127.0.0.1:8888 https_proxy=$http_proxy
 curl https://api.ipify.org
 ```
 
-## Config
+## Configuration
 
 `~/.config/upvpn/config.json` (optional; defaults are used when absent):
 
@@ -81,3 +94,11 @@ level=ERROR msg="upvpn: provider unavailable" err="tunnelbearvpn: extension not 
 - Binds to `127.0.0.1` only. Any local process can use it without auth.
 - Using the tunnel outside the app may violate the provider's ToS.
 - One request per client connection; no SOCKS/HTTPS client-facing support.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE) © 2026 xeri
