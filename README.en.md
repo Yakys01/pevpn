@@ -56,11 +56,12 @@ curl https://api.ipify.org
 On native Linux, `upvpn serve --port 8888` finds Brave under
 `~/.config/BraveSoftware/Brave-Browser`.
 
-If Brave runs on Windows and upvpn runs in WSL, point `UPVPN_BRAVE_ROOT` at the
-`User Data` folder (one level above the profiles, not at `Default`):
+If Brave runs on Windows and upvpn runs in WSL, point `UPVPN_BRAVE_ROOT` at your
+Windows profile's `User Data` folder (one level above the profiles, not at
+`Default`). This line resolves it without hardcoding a username:
 
 ```sh
-export UPVPN_BRAVE_ROOT="/mnt/c/Users/<user>/AppData/Local/BraveSoftware/Brave-Browser/User Data"
+export UPVPN_BRAVE_ROOT="$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")/AppData/Local/BraveSoftware/Brave-Browser/User Data"
 upvpn serve --port 8888
 ```
 

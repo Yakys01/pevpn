@@ -57,10 +57,11 @@ En Linux nativo, `upvpn serve --port 8888` detecta Brave en
 `~/.config/BraveSoftware/Brave-Browser`.
 
 Si Brave está en Windows y upvpn corre en WSL, apunta `UPVPN_BRAVE_ROOT` a la
-carpeta `User Data` (un nivel arriba de los perfiles, no a `Default`):
+carpeta `User Data` de tu perfil de Windows (un nivel arriba de los perfiles, no
+a `Default`). Esta línea la resuelve sin escribir tu usuario:
 
 ```sh
-export UPVPN_BRAVE_ROOT="/mnt/c/Users/<usuario>/AppData/Local/BraveSoftware/Brave-Browser/User Data"
+export UPVPN_BRAVE_ROOT="$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")/AppData/Local/BraveSoftware/Brave-Browser/User Data"
 upvpn serve --port 8888
 ```
 
