@@ -51,6 +51,49 @@ export http_proxy=http://127.0.0.1:8888 https_proxy=$http_proxy
 curl https://api.ipify.org
 ```
 
+### 🐧 Linux / WSL
+
+En Linux nativo, `upvpn serve --port 8888` detecta Brave en
+`~/.config/BraveSoftware/Brave-Browser`.
+
+Si Brave está en Windows y upvpn corre en WSL, apunta `UPVPN_BRAVE_ROOT` a la
+carpeta `User Data` (un nivel arriba de los perfiles, no a `Default`):
+
+```sh
+export UPVPN_BRAVE_ROOT="/mnt/c/Users/<usuario>/AppData/Local/BraveSoftware/Brave-Browser/User Data"
+upvpn serve --port 8888
+```
+
+Para que Windows también pueda usar el proxy, haz que escuche en todas las
+interfaces (queda sin auth; ver Límites):
+
+```sh
+upvpn serve --bind 0.0.0.0 --port 8888
+```
+
+Y en otra terminal de WSL:
+
+```sh
+export http_proxy=http://127.0.0.1:8888 https_proxy=$http_proxy
+curl -s https://api.ipify.org
+```
+
+### 🪟 Windows
+
+Con upvpn corriendo en WSL con `--bind 0.0.0.0`, en PowerShell:
+
+```powershell
+$ip = (wsl hostname -I).Trim().Split()[0]
+$env:HTTP_PROXY = "http://${ip}:8888"
+$env:HTTPS_PROXY = $env:HTTP_PROXY
+curl.exe -s https://api.ipify.org
+```
+
+Para aplicaciones gráficas, configura el proxy manual en
+**Configuración → Red e Internet → Proxy** con la IP que devuelve
+`wsl hostname -I` y el puerto `8888`. La IP puede cambiar al reiniciar WSL;
+`localhost:8888` también funciona con el reenvío de localhost de WSL.
+
 ## 🛠️ Configuración
 
 `~/.config/upvpn/config.json` (opcional; se usan los valores por defecto si no existe):
@@ -81,7 +124,9 @@ reactiva.
 | `vpnbrowser` | VPN Browser | [vpn-browser.com](https://vpn-browser.com/) | `http` en el servidor actual (puerto 80) | Basic, token generado por API como usuario, `1` como contraseña |
 
 Las extensiones se detectan automáticamente: upvpn escanea todos los perfiles de
-Brave buscando el id de la extensión, así que no hace falta configurar nada. La
+Brave buscando el id de la extensión. En Linux usa
+`~/.config/BraveSoftware/Brave-Browser`; si Brave está en Windows (por ejemplo,
+con upvpn en WSL), define `UPVPN_BRAVE_ROOT` a la carpeta `User Data`. La
 extensión del navegador debe estar en ejecución y conectada; upvpn solo lee su
 almacenamiento, no la inicia ni la configura.
 
@@ -94,7 +139,8 @@ level=ERROR msg="upvpn: provider unavailable" err="tunnelbearvpn: extension not 
 
 ## ⚠️ Límites
 
-- Escucha solo en `127.0.0.1`. Cualquier proceso local puede usarlo sin auth.
+- Por defecto escucha solo en `127.0.0.1`. Cualquier proceso local puede usarlo
+  sin auth; con `--bind 0.0.0.0` queda expuesto a la red, también sin auth.
 - Usar el túnel fuera de la app puede violar los ToS del proveedor.
 - Una petición por conexión de cliente; sin soporte SOCKS/HTTPS entrante.
 
